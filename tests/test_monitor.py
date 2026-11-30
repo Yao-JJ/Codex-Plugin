@@ -24,6 +24,15 @@ class StateTests(unittest.TestCase):
             self.s.consume(record("event_msg", {"type": kind}, 5))
             self.assertIn("空闲", classify(self.s, self.start + 999)[0])
 
+    def test_final_answer_without_terminal_event_is_idle(self):
+        self.s.consume(record("response_item", {"type": "function_call", "call_id": "a"}, 2))
+        self.s.consume(record("response_item", {"type": "message", "role": "assistant", "phase": "commentary"}, 3))
+        self.assertTrue(self.s.active)
+        self.s.consume(record("response_item", {"type": "message", "role": "assistant", "phase": "final_answer"}, 5))
+        self.assertFalse(self.s.active)
+        self.assertFalse(self.s.pending)
+        self.assertIn("空闲", classify(self.s, self.start + 6)[0])
+
     def test_bookkeeping_does_not_hide_silence(self):
         self.s.consume(record("event_msg", {"type": "token_count"}, 59))
         self.s.consume(record("token_usage_record", {}, 59))

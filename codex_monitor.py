@@ -130,7 +130,7 @@ class Session:
             elif event == "message" and p.get("role") == "assistant":
                 self.action = "正在回复"
                 # Explicit terminal events take precedence; some versions omit them.
-                if p.get("phase") == "final":
+                if p.get("phase") in ("final", "final_answer"):
                     self.active = False
                     self.pending.clear()
                     self.action = "已回复，等待任务结束记录"
